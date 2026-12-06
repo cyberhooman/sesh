@@ -1,0 +1,13 @@
+*.log
+*.mp4
+*.wav
+video/
+DECISION.md
+SESH_BRIEF.md
+PAGE.md
+app/UI_BRIEF.md
+app/design-ref/
+app/data/calls.json
+__pycache__/
+.DS_Store
+Thumbs.db

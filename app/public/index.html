@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sesh: pay your coach by the second</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header class="hud hud-top">
+    <a class="hud-brand" href="/"><span class="px-dot"></span>SESH</a>
+    <span class="hud-hide-sm">NERVOS FIBER</span>
+    <a class="hud-link hud-hide-sm" href="#ledger">LIVE LEDGER</a>
+    <span class="hud-pill"><span class="px-dot"></span>TESTNET</span>
+  </header>
+
+  <main>
+    <section class="hero-split">
+      <div class="hero-copy">
+        <p class="kicker"><strong>01</strong> / PAY BY THE SECOND</p>
+        <h1>Se<span class="brand-accent">sh</span>.<br>Pay your coach by the second.</h1>
+        <p class="lead">Talk 9 minutes, pay for 9 minutes. If the call drops, the paying stops within 10 seconds.</p>
+
+        <div class="grid-stage" aria-label="Fiber 10-second payment meter diagram">
+          <div class="stage-head">
+            <span>LIVE METER PREVIEW · 1 BLOCK = 10S</span>
+            <div class="pixel-legend">
+              <span class="legend-item"><span class="px-swatch sending"></span>PLAYER</span>
+              <span class="legend-item"><span class="px-swatch settled"></span>PAID</span>
+              <span class="legend-item"><span class="px-swatch stopped"></span>DROP</span>
+            </div>
+          </div>
+
+          <svg class="pixel-art-svg" viewBox="0 0 320 136" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pixel diagram showing 10-second green payment blocks moving from the student to the coach over Fiber, stopping in red if the call drops">
+            <!-- Pixel channel rail -->
+            <rect x="64" y="48" width="192" height="4" fill="#121210"/>
+            <rect x="64" y="64" width="192" height="4" fill="#121210"/>
+            <rect x="64" y="52" width="192" height="12" fill="#ffffff"/>
+
+            <!-- Left node: Student / Player (Violet) -->
+            <rect x="16" y="24" width="48" height="48" fill="#121210"/>
+            <rect x="20" y="28" width="40" height="40" fill="#7c3aed"/>
+            <!-- Pixel highlight & inner headset mark -->
+            <rect x="24" y="32" width="8" height="8" fill="#c4b5fd"/>
+            <rect x="24" y="40" width="4" height="4" fill="#c4b5fd"/>
+            <rect x="36" y="44" width="16" height="16" fill="#121210"/>
+            <rect x="40" y="48" width="8" height="8" fill="#ffffff"/>
+
+            <!-- Right node: Coach (Green) -->
+            <rect x="256" y="24" width="48" height="48" fill="#121210"/>
+            <rect x="260" y="28" width="40" height="40" fill="#1fbf6a"/>
+            <rect x="264" y="32" width="8" height="8" fill="#86efac"/>
+            <rect x="264" y="40" width="4" height="4" fill="#86efac"/>
+            <rect x="276" y="44" width="16" height="16" fill="#121210"/>
+            <rect x="280" y="48" width="8" height="8" fill="#ffffff"/>
+
+            <!-- Moving pixel pulse block on channel -->
+            <rect x="80" y="52" width="12" height="12" fill="#7c3aed"/>
+            <rect x="108" y="52" width="16" height="12" fill="#1fbf6a"/>
+            <rect x="140" y="52" width="16" height="12" fill="#1fbf6a"/>
+            <rect x="172" y="52" width="16" height="12" fill="#1fbf6a"/>
+            <rect x="204" y="52" width="16" height="12" fill="#1fbf6a"/>
+            <rect x="232" y="52" width="12" height="12" fill="#1fbf6a"/>
+
+            <!-- 6-block minute bar (5 settled green, 1 drop stop red) -->
+            <!-- Block 1 -->
+            <rect x="32" y="92" width="32" height="28" fill="#121210"/>
+            <rect x="36" y="96" width="24" height="20" fill="#1fbf6a"/>
+            <rect x="40" y="100" width="6" height="6" fill="#86efac"/>
+            <!-- Block 2 -->
+            <rect x="72" y="92" width="32" height="28" fill="#121210"/>
+            <rect x="76" y="96" width="24" height="20" fill="#1fbf6a"/>
+            <rect x="80" y="100" width="6" height="6" fill="#86efac"/>
+            <!-- Block 3 -->
+            <rect x="112" y="92" width="32" height="28" fill="#121210"/>
+            <rect x="116" y="96" width="24" height="20" fill="#1fbf6a"/>
+            <rect x="120" y="100" width="6" height="6" fill="#86efac"/>
+            <!-- Block 4 -->
+            <rect x="152" y="92" width="32" height="28" fill="#121210"/>
+            <rect x="156" y="96" width="24" height="20" fill="#1fbf6a"/>
+            <rect x="160" y="100" width="6" height="6" fill="#86efac"/>
+            <!-- Block 5 -->
+            <rect x="192" y="92" width="32" height="28" fill="#121210"/>
+            <rect x="196" y="96" width="24" height="20" fill="#1fbf6a"/>
+            <rect x="200" y="100" width="6" height="6" fill="#86efac"/>
+            <!-- Block 6: Red drop-stop -->
+            <rect x="232" y="92" width="32" height="28" fill="#121210"/>
+            <rect x="236" y="96" width="24" height="20" fill="#e03131"/>
+            <rect x="242" y="100" width="4" height="4" fill="#ffffff"/>
+            <rect x="250" y="100" width="4" height="4" fill="#ffffff"/>
+            <rect x="246" y="104" width="4" height="4" fill="#ffffff"/>
+            <rect x="242" y="108" width="4" height="4" fill="#ffffff"/>
+            <rect x="250" y="108" width="4" height="4" fill="#ffffff"/>
+
+            <!-- Dashed empty block 7 -->
+            <rect x="272" y="92" width="32" height="28" fill="none" stroke="#999990" stroke-width="2" stroke-dasharray="4 4"/>
+          </svg>
+
+          <div class="stage-foot">
+            <span id="rateReadout">6 CKB / MIN = 1 CKB EVERY 10S</span>
+            <span class="muted">KEYSEND · FIBER TESTNET</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" id="make">
+          <p class="kicker"><strong>02</strong> / NEW CALL</p>
+          <h2>Make a call link</h2>
+          <label for="coach">Your name</label>
+          <input id="coach" value="Coach Raka" maxlength="40">
+          <label for="price">Price per minute (testnet CKB)</label>
+          <input id="price" type="number" value="6" min="1" max="600">
+          <p class="note">Each 10 seconds of talk is one Fiber payment to your node. At 6 CKB a minute that is 1 CKB every 10 seconds.</p>
+          <div class="form-actions">
+            <button id="go">Make link</button>
+          </div>
+        </div>
+
+        <div class="card" id="made" hidden>
+          <p class="kicker"><strong>02</strong> / LINK READY</p>
+          <h2>Send this link to your student</h2>
+          <div class="link mono" id="slink"></div>
+          <div class="form-actions">
+            <button class="ghost" id="copy">Copy</button>
+          </div>
+          <hr class="rule-soft">
+          <h2>Your side of the call</h2>
+          <div class="form-actions">
+            <a class="btn-link" id="clink">Open the call as the coach</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="rule">
+
+    <section id="ledger" aria-label="Public live ledger of verified Fiber sessions">
+      <div class="section-bar">
+        <div>
+          <p class="kicker"><strong>03</strong> / PUBLIC LIVE LEDGER</p>
+          <h2>Verified calls on Fiber testnet</h2>
+        </div>
+        <span class="mono muted" id="nodeLine" style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;">CHECKING FIBER NODES...</span>
+      </div>
+
+      <div class="meter meter-4">
+        <div>
+          <b id="lSessions">-</b>
+          <span>verified sessions</span>
+        </div>
+        <div>
+          <b id="lPayments" class="money">-</b>
+          <span>settled keysends</span>
+        </div>
+        <div>
+          <b id="lSeconds">-</b>
+          <span>seconds paid</span>
+        </div>
+        <div>
+          <b id="lLatency">-</b>
+          <span id="lLatencySub">median settle</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Call</th>
+              <th>Coach</th>
+              <th>Talked / Paid</th>
+              <th>Keysends</th>
+              <th>Median</th>
+              <th>Route</th>
+              <th>First payment hash</th>
+              <th>Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerRows">
+            <tr><td colspan="8" class="empty-note">Loading live ledger...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Every row above links to a full call receipt with every Fiber keysend hash and settle time. Click any receipt to inspect the route and payment hashes.</p>
+    </section>
+
+    <hr class="rule">
+
+    <section class="honest-strip" aria-label="Testnet and custody notes">
+      <div>
+        <strong>Testnet only</strong>
+        <span>Payments run on the Nervos Fiber testnet. Real money is not moved here.</span>
+      </div>
+      <div>
+        <strong>Hosted payer node</strong>
+        <span>Student balances are held on our hosted Fiber node, and every payment goes from that node to the coach's own node.</span>
+      </div>
+      <div>
+        <strong>Cash-out not built</strong>
+        <span>Coach payouts stay as testnet CKB on the coach node. Cash-out is not built.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud hud-bottom">
+    <span>SESH</span>
+    <span class="hud-hide-sm">CUSTODIAL PAYER NODE</span>
+    <span class="hud-hide-sm">NO CASH-OUT</span>
+    <span>FIBER TESTNET</span>
+  </footer>
+
+  <script>
+    go.onclick = async () => {
+      go.disabled = true;
+      const r = await fetch('/api/calls', { method: 'POST', body: JSON.stringify({ coach: coach.value, price: +price.value }) }).then((r) => r.json());
+      if (r.error) { alert(r.error); go.disabled = false; return; }
+      const s = `${location.origin}/call.html?id=${r.id}`;
+      slink.textContent = s; clink.href = `/call.html?id=${r.id}&k=${r.coachKey}`;
+      make.hidden = true; made.hidden = false;
+      copy.onclick = () => {
+        navigator.clipboard.writeText(s);
+        copy.textContent = 'Copied';
+        setTimeout(() => { copy.textContent = 'Copy'; }, 1400);
+      };
+    };
+
+    const rateReadout = document.getElementById('rateReadout');
+    const syncRate = () => {
+      const p = Number(price.value);
+      if (p > 0 && p <= 600) {
+        const w = +(p / 6).toFixed(2);
+        rateReadout.textContent = `${p} CKB / MIN = ${w} CKB EVERY 10S`;
+      } else {
+        rateReadout.textContent = 'ENTER 1 TO 600 CKB / MIN';
+      }
+    };
+    price.addEventListener('input', syncRate);
+    syncRate();
+
+    const fmtMinSec = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+    const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    async function loadLedger() {
+      try {
+        const d = await fetch('/api/ledger').then((r) => r.json());
+        lSessions.textContent = d.totalSessions;
+        lPayments.textContent = d.totalPayments;
+        lSeconds.textContent = d.totalPaidSeconds;
+        lLatency.textContent = d.medianSettleMs == null ? '-' : `${d.medianSettleMs} ms`;
+        lLatencySub.textContent = d.routedSample ? 'median via Singapore' : 'median settle';
+        if (!d.sessions.length) {
+          ledgerRows.innerHTML = '<tr><td colspan="8" class="empty-note">No settled calls yet. Make a link above to run the first one.</td></tr>';
+        } else {
+          ledgerRows.innerHTML = d.sessions.map((s) => `<tr>
+            <td class="mono">${esc(s.id)}</td>
+            <td>${esc(s.coach)}</td>
+            <td class="mono">${fmtMinSec(s.talkedSeconds)} / ${fmtMinSec(s.paidSeconds)}</td>
+            <td class="mono ok">${s.settledCount}/${s.totalWindows} (${s.paidCkb} CKB)</td>
+            <td class="mono">${s.medianMs == null ? '-' : s.medianMs + ' ms'}</td>
+            <td>${s.via ? '<span class="route-badge">SGP HOP</span>' : '<span class="route-badge direct">DIRECT</span>'}</td>
+            <td class="mono">${s.firstHash ? esc(s.firstHash.slice(0, 14)) + '...' : '-'}</td>
+            <td><a class="table-link" href="/receipt.html?id=${encodeURIComponent(s.id)}">Open</a></td>
+          </tr>`).join('');
+        }
+      } catch {
+        ledgerRows.innerHTML = '<tr><td colspan="8" class="empty-note">Ledger unavailable.</td></tr>';
+      }
+      try {
+        const n = await fetch('/api/nodes').then((r) => r.json());
+        if (n.payer) {
+          const hop = n.via ? 'ROUTED VIA SINGAPORE' : 'DIRECT CHANNEL';
+          const bal = n.channel ? ` · ${Math.round(n.channel.payerBalance)} CKB READY` : '';
+          nodeLine.textContent = `NODES ONLINE · ${hop}${bal}`;
+        } else {
+          nodeLine.textContent = 'NODES OFFLINE';
+        }
+      } catch {
+        nodeLine.textContent = 'NODES OFFLINE';
+      }
+    }
+    loadLedger();
+  </script>
+</body>
+</html>

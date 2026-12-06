@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sesh receipt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header class="hud hud-top">
+    <a class="hud-brand" href="/"><span class="px-dot"></span>SESH</a>
+    <span class="hud-hide-sm">CALL <span id="callIdTag">----</span></span>
+    <span class="hud-hide-sm">FIBER TESTNET</span>
+    <a class="hud-link" href="/">NEW CALL</a>
+  </header>
+
+  <main class="compact-top">
+    <section class="receipt-top">
+      <div>
+        <p class="kicker"><strong>01</strong> / CALL RECEIPT</p>
+        <h1>Se<span class="brand-accent">sh</span> receipt.</h1>
+        <p class="lead" id="head">Loading receipt...</p>
+
+        <div class="meter">
+          <div>
+            <b id="talk">-</b>
+            <span>talked</span>
+          </div>
+          <div>
+            <b id="paid">-</b>
+            <span>paid for, in 10 s windows</span>
+          </div>
+          <div>
+            <b id="ckb" class="money">-</b>
+            <span>CKB paid to the coach</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-stage pixel-panel" aria-label="Final 10-second Fiber payment grid">
+        <div class="stage-head">
+          <span>FINAL METER · 1 BLOCK = 10S</span>
+          <div class="pixel-legend">
+            <span class="legend-item"><span class="px-swatch settled"></span>PAID</span>
+            <span class="legend-item"><span class="px-swatch stopped"></span>STOP</span>
+          </div>
+        </div>
+        <div class="pixel-matrix" id="receiptGrid"></div>
+        <div class="stage-foot">
+          <span id="receiptCaption">FINAL RECORD</span>
+          <span class="muted">KEYSEND · TESTNET</span>
+        </div>
+      </div>
+    </section>
+
+    <hr class="rule">
+
+    <section class="receipt-details">
+      <div>
+        <p class="kicker"><strong>02</strong> / SUMMARY</p>
+        <h2>Summary</h2>
+        <div class="table-wrap">
+          <table class="kv-table" id="sum"></table>
+        </div>
+      </div>
+
+      <div>
+        <p class="kicker"><strong>03</strong> / NODES</p>
+        <h2>Nodes</h2>
+        <div class="nodes-box mono" id="nodes">loading...</div>
+      </div>
+    </section>
+
+    <hr class="rule">
+
+    <section>
+      <div class="section-bar">
+        <div>
+          <p class="kicker"><strong>04</strong> / EVERY PAYMENT</p>
+          <h2>Every payment</h2>
+        </div>
+        <span class="mono muted" style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;">CUSTOM RECORD · SESH/CALL/WINDOW</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="hash-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pays for</th>
+              <th>Sent</th>
+              <th>Settled in</th>
+              <th>Fee, CKB</th>
+              <th>Payment hash</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <p class="note">What is real: every row above is a keysend payment on the Fiber testnet with a custom record "sesh/call/window". What is not built: the student's top-up (testnet CKB from the faucet) and the coach's cash-out. Custody: student balances sit on our hosted payer node between the call and the payments.</p>
+    </section>
+  </main>
+
+  <footer class="hud hud-bottom">
+    <span>SESH</span>
+    <span class="hud-hide-sm">HOSTED PAYER NODE</span>
+    <span class="hud-hide-sm">NO CASH-OUT</span>
+    <span>FIBER TESTNET</span>
+  </footer>
+
+  <script>
+    const id = new URLSearchParams(location.search).get('id');
+    const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+    const callIdTag = document.getElementById('callIdTag');
+    const receiptGrid = document.getElementById('receiptGrid');
+    const receiptCaption = document.getElementById('receiptCaption');
+    callIdTag.textContent = id ? id.toUpperCase() : 'NONE';
+
+    function renderReceiptGrid(c) {
+      const wins = c && Array.isArray(c.windows) ? c.windows : [];
+      const ended = c && c.state === 'ended';
+      const totalSlots = Math.max(18, Math.ceil((wins.length + (ended ? 1 : 0)) / 6) * 6);
+      const rowCount = totalSlots / 6;
+      let html = '';
+      for (let r = 0; r < rowCount; r++) {
+        html += `<div class="px-row"><span class="px-row-label">${String(r + 1).padStart(2, '0')}M</span>`;
+        for (let col = 0; col < 6; col++) {
+          const idx = r * 6 + col;
+          const w = wins[idx];
+          if (w) {
+            if (w.status === 'Success') {
+              html += `<div class="px-cell is-settled" title="Window ${idx + 1}: settled">${idx + 1}</div>`;
+            } else if (w.status === 'Failed') {
+              html += `<div class="px-cell is-failed" title="Window ${idx + 1}: failed">X</div>`;
+            } else {
+              html += `<div class="px-cell is-sending" title="Window ${idx + 1}: sending">${idx + 1}</div>`;
+            }
+          } else if (ended && idx === wins.length) {
+            html += `<div class="px-cell is-stop" title="Paying stopped">X</div>`;
+          } else if (ended) {
+            html += `<div class="px-cell is-locked"></div>`;
+          } else {
+            html += `<div class="px-cell"></div>`;
+          }
+        }
+        html += '</div>';
+      }
+      receiptGrid.innerHTML = html;
+      const okCount = wins.filter((w) => w.status === 'Success').length;
+      receiptCaption.textContent = ended
+        ? `${okCount} SETTLED · STOPPED`
+        : `${okCount} SETTLED · LIVE`;
+    }
+
+    (async () => {
+      const c = await fetch(`/api/calls/${id}`).then((r) => r.json());
+      const ok = c.windows.filter((w) => w.status === 'Success'), ms = ok.map((w) => w.ms).sort((a, b) => a - b);
+      const p95 = ms.length ? ms[Math.min(ms.length - 1, Math.floor(ms.length * 0.95))] : 0;
+      head.textContent = `${c.coach}, ${c.price} CKB a minute. ${c.state === 'ended' ? 'Ended: ' + c.endedReason + '.' : 'Still live.'}`;
+      talk.textContent = fmt(c.talkedSeconds); paid.textContent = fmt(c.paidSeconds); ckb.textContent = +c.paidCkb.toFixed(2);
+      const over = Math.max(0, c.paidSeconds - c.talkedSeconds);
+      sum.innerHTML = [['Started', c.startedAt ? new Date(c.startedAt).toLocaleString() : '-'], ['Ended', c.endedAt ? new Date(c.endedAt).toLocaleString() : '-'],
+        ['Payments', `${ok.length} settled, ${c.windows.length - ok.length} not`], ['Settle time', ms.length ? `median ${(ms[ms.length >> 1] / 1000).toFixed(2)} s, p95 ${(p95 / 1000).toFixed(2)} s` : '-'],
+        ['Prepaid but not talked', `${over.toFixed(1)} s (the most it can be is one 10 s window)`]].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('');
+      rows.innerHTML = c.windows.map((w) => `<tr><td>${w.i + 1}</td><td>${w.i * 10}-${w.i * 10 + 10} s</td><td>${new Date(w.at).toLocaleTimeString()}</td><td>${w.ms == null ? '-' : (w.ms / 1000).toFixed(2) + ' s'}</td><td>${w.fee == null ? '-' : w.fee / 1e8}</td><td class="mono">${w.hash || ''}</td><td class="${w.status === 'Success' ? 'ok' : 'bad'}">${w.status}</td></tr>`).join('');
+      renderReceiptGrid(c);
+      const n = await fetch('/api/nodes').then((r) => r.json()).catch(() => ({}));
+      const via = c.windows.find((w) => w.via)?.via;
+      nodes.innerHTML = n.payer ? `payer node (hosted): ${n.payer}<br>${via ? `routed through: ${via} (fiber-testnet-bootnode-sgp, Singapore, run by Nervos)<br>` : 'direct channel, no hop<br>'}coach node: ${n.coach}` : 'nodes offline';
+    })();
+  </script>
+</body>
+</html>

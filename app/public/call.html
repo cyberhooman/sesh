@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sesh call</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <header class="hud hud-top">
+    <a class="hud-brand" href="/"><span class="px-dot"></span>SESH</a>
+    <span class="hud-hide-sm">CALL <span id="callIdTag">----</span></span>
+    <span class="hud-pill hud-hide-sm" id="roleTag">PLAYER</span>
+    <span class="hud-pill" id="stateTag"><span class="px-dot idle"></span>WAITING</span>
+  </header>
+
+  <main class="compact-top">
+    <section class="call-header">
+      <div class="call-header-main">
+        <p class="kicker"><strong>01</strong> / LIVE CALL · FIBER TESTNET</p>
+        <h1 id="pageTitle">Live call</h1>
+        <p class="lead" id="info">Loading the call...</p>
+        <p class="status-bar" id="msg"></p>
+      </div>
+      <div class="call-actions">
+        <button id="go">Join call</button>
+        <button id="hang" class="red" hidden>Hang up</button>
+        <div id="rlink" hidden><a class="btn-link">See the receipt</a></div>
+      </div>
+    </section>
+
+    <hr class="rule">
+
+    <section class="call-stage">
+      <div>
+        <div class="video-pair">
+          <div class="video-frame" id="meFrame">
+            <div class="video-wrap">
+              <video id="me" autoplay muted playsinline></video>
+            </div>
+            <div class="video-caption">
+              <span>You</span>
+              <span class="role-tag" id="meRoleTag">LOCAL</span>
+            </div>
+          </div>
+          <div class="video-frame" id="themFrame">
+            <div class="video-wrap">
+              <video id="them" autoplay playsinline></video>
+            </div>
+            <div class="video-caption">
+              <span id="themLabel">Not connected</span>
+              <span class="role-tag" id="themRoleTag">REMOTE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="meter">
+          <div>
+            <b id="sec">0:00</b>
+            <span>talked</span>
+          </div>
+          <div>
+            <b id="paid" class="money">0</b>
+            <span>CKB paid in <span id="nwin">0</span> Fiber payments</span>
+          </div>
+          <div>
+            <b id="next">-</b>
+            <span>seconds to the next payment</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-stage pixel-panel" aria-label="Live 10-second Fiber payment grid">
+        <div class="stage-head">
+          <span><strong>02</strong> · 1 BLOCK = 10S</span>
+          <div class="pixel-legend">
+            <span class="legend-item"><span class="px-swatch settled"></span>PAID</span>
+            <span class="legend-item"><span class="px-swatch sending"></span>PAYING</span>
+            <span class="legend-item"><span class="px-swatch stopped"></span>STOP</span>
+          </div>
+        </div>
+
+        <div class="pixel-matrix" id="pixelGrid"></div>
+
+        <div class="tick-strip">
+          <div class="tick-meta">
+            <span>CURRENT 10S WINDOW</span>
+            <strong id="tickStatus">WAITING FOR CALL</strong>
+          </div>
+          <div class="tick-cells" id="tickBits"></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="rule">
+
+    <section>
+      <div class="section-bar">
+        <div>
+          <p class="kicker"><strong>03</strong> / PAYMENTS ON FIBER</p>
+          <h2>Payments on Fiber</h2>
+        </div>
+        <span class="mono muted" style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;">KEYSEND · 10S PREPAY</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pays for</th>
+              <th>Settled in</th>
+              <th>Payment hash</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <p class="note">Each row is a keysend payment on the Fiber testnet, from the hosted payer node to the coach's node<span id="via"></span>. It prepays the next 10 seconds. When the call stops being connected, no new payment is sent.</p>
+      <p class="note">Testnet only. Student balances are held on our hosted Fiber node. Cash-out is not built.</p>
+    </section>
+  </main>
+
+  <footer class="hud hud-bottom">
+    <span>SESH</span>
+    <span class="hud-hide-sm">HOSTED PAYER NODE</span>
+    <span class="hud-hide-sm">NO CASH-OUT</span>
+    <span>FIBER TESTNET</span>
+  </footer>
+
+  <script>
+    const q = new URLSearchParams(location.search), id = q.get('id'), key = q.get('k'), isCoach = !!key;
+    const coachPeer = `sesh-${id}-coach`;
+    let st = null, peer = null, call = null, stream = null, beat = null;
+    const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const api = (p, b) => fetch(`/api/calls/${id}${p}`, b ? { method: 'POST', body: JSON.stringify(b) } : {}).then((r) => r.json());
+
+    // Display-only role & HUD setup
+    const callIdTag = document.getElementById('callIdTag');
+    const roleTag = document.getElementById('roleTag');
+    const stateTag = document.getElementById('stateTag');
+    const meFrame = document.getElementById('meFrame');
+    const themFrame = document.getElementById('themFrame');
+    const meRoleTag = document.getElementById('meRoleTag');
+    const themRoleTag = document.getElementById('themRoleTag');
+    const pageTitle = document.getElementById('pageTitle');
+    const pixelGrid = document.getElementById('pixelGrid');
+    const tickBits = document.getElementById('tickBits');
+    const tickStatus = document.getElementById('tickStatus');
+
+    callIdTag.textContent = id ? id.toUpperCase() : 'NONE';
+    if (isCoach) {
+      roleTag.textContent = 'COACH';
+      roleTag.classList.add('is-coach');
+      meFrame.classList.add('is-coach');
+      themFrame.classList.add('is-player');
+      meRoleTag.textContent = 'COACH';
+      themRoleTag.textContent = 'PLAYER';
+      pageTitle.textContent = 'Coach room';
+    } else {
+      roleTag.textContent = 'PLAYER';
+      roleTag.classList.add('is-student');
+      meFrame.classList.add('is-player');
+      themFrame.classList.add('is-coach');
+      meRoleTag.textContent = 'PLAYER';
+      themRoleTag.textContent = 'COACH';
+      pageTitle.textContent = 'Live call';
+    }
+
+    // Build initial 10-tick bar
+    tickBits.innerHTML = Array.from({ length: 10 }, () => '<div class="tick-bit"></div>').join('');
+
+    function renderPixelMeter(data) {
+      const wins = data && Array.isArray(data.windows) ? data.windows : [];
+      const state = data ? data.state : 'waiting';
+      const totalSlots = Math.max(36, Math.ceil((wins.length + (state === 'ended' ? 1 : 0)) / 6) * 6);
+      const rowCount = totalSlots / 6;
+      let html = '';
+      for (let r = 0; r < rowCount; r++) {
+        html += `<div class="px-row"><span class="px-row-label">${String(r + 1).padStart(2, '0')}M</span>`;
+        for (let c = 0; c < 6; c++) {
+          const idx = r * 6 + c;
+          const w = wins[idx];
+          if (w) {
+            if (w.status === 'Success') {
+              html += `<div class="px-cell is-settled" title="Window ${idx + 1}: settled">${idx + 1}</div>`;
+            } else if (w.status === 'Failed') {
+              html += `<div class="px-cell is-failed" title="Window ${idx + 1}: failed">X</div>`;
+            } else {
+              html += `<div class="px-cell is-sending" title="Window ${idx + 1}: sending">${idx + 1}</div>`;
+            }
+          } else if (state === 'ended' && idx === wins.length) {
+            html += `<div class="px-cell is-stop" title="Call stopped">X</div>`;
+          } else if (state === 'ended') {
+            html += `<div class="px-cell is-locked"></div>`;
+          } else {
+            html += `<div class="px-cell"></div>`;
+          }
+        }
+        html += '</div>';
+      }
+      pixelGrid.innerHTML = html;
+
+      // Update top HUD state pill
+      stateTag.classList.remove('is-live', 'is-ended');
+      if (state === 'live') {
+        stateTag.classList.add('is-live');
+        stateTag.innerHTML = '<span class="px-dot"></span>LIVE';
+      } else if (state === 'ended') {
+        stateTag.classList.add('is-ended');
+        const dropped = data.endedReason && data.endedReason.includes('lost');
+        stateTag.innerHTML = `<span class="px-dot red"></span>${dropped ? 'DROPPED' : 'ENDED'}`;
+      } else {
+        stateTag.innerHTML = '<span class="px-dot idle"></span>WAITING';
+      }
+
+      renderTicks(data);
+    }
+
+    function renderTicks(data) {
+      const bits = tickBits.children;
+      if (!data || data.state === 'waiting') {
+        for (let i = 0; i < bits.length; i++) bits[i].className = 'tick-bit';
+        tickStatus.className = '';
+        tickStatus.textContent = 'WAITING FOR CALL';
+        return;
+      }
+      if (data.state === 'ended') {
+        for (let i = 0; i < bits.length; i++) bits[i].className = i < 2 ? 'tick-bit stop' : 'tick-bit';
+        tickStatus.className = 'is-red';
+        tickStatus.textContent = 'PAYING STOPPED';
+        return;
+      }
+      const last = data.windows.at(-1);
+      if (!last) {
+        for (let i = 0; i < bits.length; i++) bits[i].className = 'tick-bit';
+        tickStatus.className = 'is-green';
+        tickStatus.textContent = 'STARTING METER';
+        return;
+      }
+      const elapsed = Math.min(10, Math.max(0, Math.floor((Date.now() - last.at) / 1000)));
+      const left = Math.max(0, Math.ceil((last.at + 10000 - Date.now()) / 1000));
+      for (let i = 0; i < bits.length; i++) {
+        bits[i].className = i < elapsed ? (last.status === 'Success' ? 'tick-bit done' : 'tick-bit on') : 'tick-bit';
+      }
+      tickStatus.className = 'is-green';
+      tickStatus.textContent = `NEXT BLOCK IN ${left}S`;
+    }
+
+    renderPixelMeter(null);
+    setInterval(() => { if (st && st.state === 'live') renderTicks(st); }, 250);
+
+    async function media() {
+      try { return await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); } catch {}
+      try { return await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {}
+      const c = Object.assign(document.createElement('canvas'), { width: 320, height: 240 }), x = c.getContext('2d');
+      setInterval(() => { x.fillStyle = '#222'; x.fillRect(0, 0, 320, 240); x.fillStyle = '#2bd47d'; x.font = '28px sans-serif'; x.fillText(isCoach ? 'coach' : 'student', 20, 120); x.fillText(new Date().toLocaleTimeString(), 20, 160); }, 200);
+      return c.captureStream(10);   // no camera: a moving test card, so the call still connects
+    }
+
+    function wire(c) {
+      call = c;
+      c.on('stream', (s) => { them.srcObject = s; themLabel.textContent = isCoach ? 'Student' : st.coach; });
+      c.on('close', () => { themLabel.textContent = 'Call closed'; stopBeat(); });
+      const pc = c.peerConnection;
+      const check = async () => {
+        msg.textContent = 'Connection: ' + pc.connectionState;
+        if (pc.connectionState === 'connected' && !isCoach && !beat) {
+          await api('/start', {});
+          beat = setInterval(() => { if (pc.connectionState === 'connected') api('/beat', {}); }, 2000);
+        }
+        if (['disconnected', 'failed', 'closed'].includes(pc.connectionState)) stopBeat();
+      };
+      pc.addEventListener('connectionstatechange', check); check();
+    }
+    function stopBeat() { clearInterval(beat); beat = null; }
+
+    go.onclick = async () => {
+      go.hidden = true; stream = await media(); me.srcObject = stream;
+      if (isCoach) {
+        peer = new Peer(coachPeer);
+        peer.on('open', () => { msg.textContent = 'Online. Waiting for the student to join.'; });
+        peer.on('call', (c) => { c.answer(stream); wire(c); });
+      } else {
+        peer = new Peer();
+        const dial = () => { msg.textContent = 'Calling ' + st.coach + '...'; wire(peer.call(coachPeer, stream)); };
+        peer.on('open', dial);
+        peer.on('error', (e) => { if (e.type === 'peer-unavailable') { msg.textContent = st.coach + ' is not online yet. Trying again.'; setTimeout(dial, 3000); } else msg.textContent = 'Call error: ' + e.type; });
+      }
+      hang.hidden = false;
+    };
+    hang.onclick = async () => { await api('/hangup', isCoach ? { coachKey: key } : {}); end(); };
+    function end() { stopBeat(); go.hidden = true; if (call) call.close(); if (stream) stream.getTracks().forEach((t) => t.stop()); hang.hidden = true; }
+
+    async function poll() {
+      st = await api('');
+      if (st.error) { info.textContent = 'No such call.'; return; }
+      info.textContent = `${isCoach ? 'You are the coach' : 'Call with ' + st.coach}. ${st.price} CKB a minute, paid every 10 seconds (${st.perWindowCkb} CKB each).`;
+      if (go.textContent === 'Join call' && isCoach) go.textContent = 'Go online';
+      sec.textContent = fmt(st.talkedSeconds); paid.textContent = +st.paidCkb.toFixed(2); nwin.textContent = st.windows.filter((w) => w.status === 'Success').length;
+      via.textContent = st.windows.some((w) => w.via) ? ', routed through a public Fiber node in Singapore' : '';
+      const last = st.windows.at(-1);
+      next.textContent = st.state === 'live' && last ? Math.max(0, Math.ceil((last.at + 10000 - Date.now()) / 1000)) : '-';
+      rows.innerHTML = st.windows.slice().reverse().map((w) => `<tr><td>${w.i + 1}</td><td>${w.i * 10}-${w.i * 10 + 10} s</td><td>${w.ms == null ? '...' : (w.ms / 1000).toFixed(2) + ' s'}</td><td class="mono">${w.hash ? w.hash.slice(0, 14) + '...' : ''}</td><td class="${w.status === 'Success' ? 'ok' : w.status === 'Failed' ? 'bad' : 'warn'}">${w.status}</td></tr>`).join('');
+      renderPixelMeter(st);
+      if (st.state === 'ended') {
+        msg.innerHTML = `Call ended: ${st.endedReason}. Paying stopped.`; end();
+        rlink.hidden = false; rlink.firstChild.href = `/receipt.html?id=${id}`; return;
+      }
+      setTimeout(poll, 1000);
+    }
+    poll();
+  </script>
+</body>
+</html>
