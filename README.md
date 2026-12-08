@@ -97,7 +97,7 @@ Solo builder from Indonesia. I build trading tools and AI agents.
 - Live product (with public live ledger): https://sesh.76-13-195-203.sslip.io
 - Live hosted call receipt (`7bf22500`): https://sesh.76-13-195-203.sslip.io/receipt.html?id=7bf22500
 - Code: https://github.com/cyberhooman/sesh
-- Demo video: upload `video/out/sesh-demo.mp4` (3:15, PASS) to YouTube and paste link here
+- Demo video (3:15): https://youtu.be/Eap_2o5U2I8
 
 
 ## Running locally
