@@ -57,7 +57,7 @@ Before building the app, I checked that Fiber could do this at all: 100 keysend 
 
 ![The receipt: talked time, paid time, every payment with its hash and settle time, and the Singapore hop](docs/shots/receipt.png)
 
-Every verified call and payment hash is public on the live ledger at https://sesh.76-13-195-203.sslip.io/#ledger (example hosted call receipt: https://sesh.76-13-195-203.sslip.io/receipt.html?id=7bf22500). All sessions by "Coach Raka" are my own tests. Next before judging: live sessions with outside coaches and players on two separate networks.
+Every verified call and payment hash is public on the live ledger at https://seshcall.vercel.app/#ledger (example hosted call receipt: https://seshcall.vercel.app/receipt.html?id=7bf22500). All sessions by "Coach Raka" are my own tests. Next before judging: live sessions with outside coaches and players on two separate networks.
 
 ## How it uses Fiber
 
@@ -96,8 +96,8 @@ Solo builder from Indonesia. I build trading tools and AI agents.
 
 ## Links
 
-- Live product (with public live ledger): https://sesh.76-13-195-203.sslip.io
-- Live hosted call receipt (`7bf22500`): https://sesh.76-13-195-203.sslip.io/receipt.html?id=7bf22500
+- Live product (with public live ledger): https://seshcall.vercel.app
+- Live hosted call receipt (`7bf22500`): https://seshcall.vercel.app/receipt.html?id=7bf22500
 - Code: https://github.com/cyberhooman/sesh
 - Demo video (3:15): https://youtu.be/Eap_2o5U2I8
 

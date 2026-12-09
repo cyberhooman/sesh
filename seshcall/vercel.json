@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "https://sesh.76-13-195-203.sslip.io/" },
+    { "source": "/:path*", "destination": "https://sesh.76-13-195-203.sslip.io/:path*" }
+  ]
+}
