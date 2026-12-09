@@ -15,6 +15,7 @@ const WINDOW_MS = 10_000, BEAT_GRACE_MS = 5_000, CKB = 1e8;
 const MAX_LIVE_CALLS = +(process.env.MAX_LIVE_CALLS || 4);
 const MAX_CALL_CKB = +(process.env.MAX_CALL_CKB || 100);
 const MAX_CALL_WINDOWS = +(process.env.MAX_CALL_WINDOWS || 180);
+const TURN_HOST = process.env.TURN_HOST || '', TURN_SECRET = process.env.TURN_SECRET || '';   // coturn with use-auth-secret (empty = direct calls only)
 const DB = path.join(here, 'data', 'calls.json');
 fs.mkdirSync(path.dirname(DB), { recursive: true });
 const calls = fs.existsSync(DB) ? JSON.parse(fs.readFileSync(DB, 'utf8')) : {};
@@ -79,6 +80,18 @@ const pub = (c) => {
   return { id: c.id, coach: c.coach, price: c.price, state: c.state, createdAt: c.createdAt, startedAt: c.firstBeat, endedAt: c.endedAt,
     endedReason: c.endedReason, windows: c.windows, perWindowCkb: perWindow(c.price) / CKB,
     paidCkb: ok.length * perWindow(c.price) / CKB, paidSeconds: ok.length * WINDOW_MS / 1000, talkedSeconds: Math.max(0, talked) };
+};
+
+// How the two browsers find each other. When a direct connection is not possible (mobile data, strict routers)
+// the call goes through our relay, with a password made for this call that stops working after 4 hours.
+const ice = (c) => {
+  const iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+  if (TURN_HOST && TURN_SECRET) {
+    const username = `${Math.floor(Date.now() / 1000) + 4 * 3600}:${c.id}`;
+    const credential = crypto.createHmac('sha1', TURN_SECRET).update(username).digest('base64');
+    iceServers.push({ urls: [`turn:${TURN_HOST}?transport=udp`, `turn:${TURN_HOST}?transport=tcp`], username, credential });
+  }
+  return { iceServers };
 };
 
 const ledger = () => {
@@ -177,6 +190,7 @@ http.createServer(async (req, res) => {
       if (c.state === 'waiting') { c.state = 'live'; c.firstBeat = c.lastBeat = Date.now(); c.nextWindowAt = Date.now(); save(); }
       return send(res, 200, pub(c));
     }
+    if (parts[3] === 'ice') return c.state === 'ended' ? send(res, 410, { error: 'call ended' }) : send(res, 200, ice(c));
     if (parts[3] === 'beat') { if (c.state === 'live') c.lastBeat = Date.now(); return send(res, 200, { state: c.state }); }
     if (parts[3] === 'hangup') { end(c, b.coachKey === c.coachKey ? 'coach hung up' : 'student hung up'); return send(res, 200, pub(c)); }
     return send(res, 404, { error: 'unknown action' });

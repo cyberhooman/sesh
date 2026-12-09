@@ -284,12 +284,13 @@
 
     go.onclick = async () => {
       go.hidden = true; stream = await media(); me.srcObject = stream;
+      const config = await api('/ice', {});
       if (isCoach) {
-        peer = new Peer(coachPeer);
+        peer = new Peer(coachPeer, { config });
         peer.on('open', () => { msg.textContent = 'Online. Waiting for the student to join.'; });
         peer.on('call', (c) => { c.answer(stream); wire(c); });
       } else {
-        peer = new Peer();
+        peer = new Peer({ config });
         const dial = () => { msg.textContent = 'Calling ' + st.coach + '...'; wire(peer.call(coachPeer, stream)); };
         peer.on('open', dial);
         peer.on('error', (e) => { if (e.type === 'peer-unavailable') { msg.textContent = st.coach + ' is not online yet. Trying again.'; setTimeout(dial, 3000); } else msg.textContent = 'Call error: ' + e.type; });

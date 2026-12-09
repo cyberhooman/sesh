@@ -22,7 +22,7 @@ Per-minute pricing already exists on tutoring platforms, but there the platform 
 
    ![Making a call link: a name, a price per minute in testnet CKB, one button](docs/shots/make-link.png)
 
-2. The player opens the link and joins the call. Video and audio go directly between the two browsers.
+2. The player opens the link and joins the call. Video and audio go directly between the two browsers. If their networks do not allow that, the call goes through our relay instead, still encrypted.
 3. While the call is connected, the player's browser sends a small heartbeat every 2 seconds.
 4. Every 10 seconds the server pays the next 10 seconds to the coach's node: one Fiber keysend, with the call and window number in a custom record.
 5. When the call ends, or the heartbeat stops because a laptop closed or the network dropped, no new payment is sent. At most one 10-second window is prepaid and unused.
@@ -51,11 +51,13 @@ On 6 Dec I ran three more calls of 95 seconds each. 30 of 30 payments settled th
 
 Later on 6 Dec I deployed Sesh and both Fiber testnet nodes on a hosted Linux server in Jakarta behind HTTPS, with a public live ledger of every verified call and receipt on the home page. A live call from browsers in Tangerang to the hosted Jakarta server routed 6 of 6 payments through Nervos' Singapore node (call `7bf22500`): live 1.25 seconds after Join, 54 seconds talked, 60 seconds paid, median 330 ms, max 380 ms, ended 4.2 seconds after the student's browser died, and 0 payments after the drop.
 
+On 9 Dec I found that the free relay servers my call library uses no longer exist, so two people on strict networks, like mobile data, could not have connected. I set up our own relay. In test calls where both browsers were not allowed to connect directly, the call went live in 1.5 to 1.8 seconds, over UDP and over TCP, and three of these calls ran at the same time.
+
 Before building the app, I checked that Fiber could do this at all: 100 keysend payments in a row, 100 succeeded, median 0.07 seconds on a direct channel. Then 20 payments forced through Singapore: 20 succeeded, median 0.41 seconds.
 
 ![The receipt: talked time, paid time, every payment with its hash and settle time, and the Singapore hop](docs/shots/receipt.png)
 
-Every verified call and payment hash is public on the live ledger at https://sesh.76-13-195-203.sslip.io/#ledger (example hosted call receipt: https://sesh.76-13-195-203.sslip.io/receipt.html?id=7bf22500). Next before judging: live sessions with outside coaches and players on two separate networks.
+Every verified call and payment hash is public on the live ledger at https://sesh.76-13-195-203.sslip.io/#ledger (example hosted call receipt: https://sesh.76-13-195-203.sslip.io/receipt.html?id=7bf22500). All sessions by "Coach Raka" are my own tests. Next before judging: live sessions with outside coaches and players on two separate networks.
 
 ## How it uses Fiber
 
@@ -107,3 +109,5 @@ Requires two Nervos Fiber testnet nodes (`fnn v0.10.1`) on RPC ports `8227` (pay
 ```bash
 ROUTE_VIA=024714ca19abea4ddc0f3863ffdfb2e2cee76af87c477de4bc67c74a83f8140042 node app/server.mjs
 ```
+
+Optional: set `TURN_HOST` (host:port) and `TURN_SECRET` to use your own coturn relay (`use-auth-secret`). Each call gets its own password, valid for 4 hours. Without them, calls only connect directly.
